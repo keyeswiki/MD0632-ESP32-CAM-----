@@ -25,22 +25,25 @@ ESP32cam 的接口引脚图如下所示：
 
 ![IMG_257](media/23530cdcf94537a51886cd598363d4b9.png)
 
-# 2. arduino IDE
+# 2. Arduino IDE
 
-## 2.1 安装 arduino IDE
+## 2.1 安装 Arduino IDE
 
-下载官方网址：<https://www.arduino.cc/en/software>  
+下载官方网址：<https://www.arduino.cc/en/software>
+
 下载符合自己操作系统版本的IDE并安装。
 
-## 2.2 arduino IDE 获取 ESP32 开发环境
+## 2.2 Arduino IDE 获取 ESP32 开发环境
 
 由于 arduino IDE 中本身是没有 ESP32 的开发版，需要手动进行安装，安装方式如下：
 
 1.  打开 Arduino IDE ，找到 文件\>首选项 ,将 ESP32 的配置链接填入附加开发板管理网址中。
 
-\# 配置链接
+配置链接：
 
+```
 https://dl.espressif.com/dl/package_esp32_index.json
+```
 
 ![IMG_258](media/4a15bca9e42e1d29e61b30c391590269.png)
 
@@ -51,11 +54,13 @@ https://dl.espressif.com/dl/package_esp32_index.json
 
 # 3 内网视频实时查看
 
-## 3.1 选择 文件\>示例\>ESP32\>Camera\>CameraWebServer ,进入示例代码界面。
+## 3.1 进入示例代码界面
+
+选择 文件\>示例\>ESP32\>Camera\>CameraWebServer ,进入示例代码界面。
 
 ![IMG_261](media/25169ae1311b4d9c57d9718edb4ea551.png)
 
-## 3.2 修改示例代码中的相关参数。
+## 3.2 修改相关参数
 
 1.  修改示例代码中的 wifi 和密码的名称。
 2.  修改示例代码中的摄像头类型为 CAMERA_MODEL_AI_THINKER 。
@@ -64,24 +69,25 @@ https://dl.espressif.com/dl/package_esp32_index.json
 
 ## 3.3 运行结果
 
-上传成功后，按一下 ESP32cam 开发板上的 RST 按键 ，重新启动开发板。  
+上传成功后，按一下 ESP32cam 开发板上的 RST 按键 ，重新启动开发板。
+
 选择 工具\>串口监视器，查看串口中输出的 ip，并用浏览器打开 ip 即可实时查看视频画面。
 
 ![IMG_263](media/c61f6da8c69900a194831f86424a37a1.png)
 
 ![IMG_264](media/7bed651fde056c352623e625dce75f52.png)
 
-## 3.4 程序如下
+## 3.4 示例程序
 
     #include "esp_camera.h"
     #include <WiFi.h>
-
+    
     //
     // WARNING!!! PSRAM IC required for UXGA resolution and high JPEG quality
     //            Ensure ESP32 Wrover Module or other board with PSRAM is selected
     //            Partial images will be transmitted if image exceeds buffer size
     //
-
+    
     // Select camera model
     // #define CAMERA_MODEL_WROVER_KIT // Has PSRAM
     //#define CAMERA_MODEL_ESP_EYE // Has PSRAM
@@ -91,19 +97,19 @@ https://dl.espressif.com/dl/package_esp32_index.json
     //#define CAMERA_MODEL_M5STACK_ESP32CAM // No PSRAM
     #define CAMERA_MODEL_AI_THINKER // Has PSRAM
     //#define CAMERA_MODEL_TTGO_T_JOURNAL // No PSRAM
-
+    
     #include "camera_pins.h"
-
+    
     const char* ssid = "TP-LINK_1760";
     const char* password = "987654321";
-
+    
     void startCameraServer();
-
+    
     void setup() {
     Serial.begin(115200);
     Serial.setDebugOutput(true);
     Serial.println();
-
+    
     camera_config_t config;
     config.ledc_channel = LEDC_CHANNEL_0;
     config.ledc_timer = LEDC_TIMER_0;
@@ -137,19 +143,19 @@ https://dl.espressif.com/dl/package_esp32_index.json
         config.jpeg_quality = 12;
         config.fb_count = 1;
     }
-
+    
     #if defined(CAMERA_MODEL_ESP_EYE)
     pinMode(13, INPUT_PULLUP);
     pinMode(14, INPUT_PULLUP);
     #endif
-
+    
     // camera init
     esp_err_t err = esp_camera_init(&config);
     if (err != ESP_OK) {
         Serial.printf("Camera init failed with error 0x%x", err);
         return;
     }
-
+    
     sensor_t * s = esp_camera_sensor_get();
     // initial sensors are flipped vertically and colors are a bit saturated
     if (s->id.PID == OV3660_PID) {
@@ -159,47 +165,48 @@ https://dl.espressif.com/dl/package_esp32_index.json
     }
     // drop down frame size for higher initial frame rate
     s->set_framesize(s, FRAMESIZE_QVGA);
-
+    
     #if defined(CAMERA_MODEL_M5STACK_WIDE) || defined(CAMERA_MODEL_M5STACK_ESP32CAM)
     s->set_vflip(s, 1);
     s->set_hmirror(s, 1);
     #endif
-
+    
     WiFi.begin(ssid, password);
-
+    
     while (WiFi.status() != WL_CONNECTED) {
         delay(500);
         Serial.print(".");
     }
     Serial.println("");
     Serial.println("WiFi connected");
-
+    
     startCameraServer();
-
+    
     Serial.print("Camera Ready! Use 'http://");
     Serial.print(WiFi.localIP());
     Serial.println("' to connect");
     }
-
+    
     void loop() {
     // put your main code here, to run repeatedly:
     delay(10000);
     }
 
 
-# 4 烧录程序到 ESP32cam 开发板中
+# 4 烧录程序
 
-## 4.1 通过配套的下载器进行下载
+通过配套的下载器进行下载：
 
-![Img](./FILES/ESP32%20CAM实时查看视频.md/img-20250327161939.jpg)
+![Img](./media/img-20250327161939.jpg)
 
 
 1.  将下载器与 ESP32cam 安装到一起，使用数据线链接到电脑，安装商家提供的驱动，之后在 工具选项中选择对应的 开发板与串口。
 
 ![IMG_266](media/3526b4e025355ffc600b585eea8d2ed1.png)
 
-1.  然后点击左上角的**编译验证**按钮进行编译，编译成功后点击旁边的**上传**按钮烧录到 ESP32cam 开发板中。  
-    ![IMG_267](media/26da43d24dfd74b0f174716e22a9dac6.png)
+2. 然后点击左上角的**编译验证**按钮进行编译，编译成功后点击旁边的**上传**按钮烧录到 ESP32cam 开发板中。
+
+![IMG_267](media/26da43d24dfd74b0f174716e22a9dac6.png)
 
 
 # 5. 外网视频实时查看
@@ -219,7 +226,7 @@ esp32cam 中的程序如下：
     const char *password = "987654321";
     const IPAddress serverIP(192,168,1,104); //欲访问的地址，即服务器的ip，可内网也可公网
     uint16_t serverPort = 18080;         //服务器端口号
-
+    
     # MTU
     #define maxcache 1430
     
@@ -434,7 +441,7 @@ esp32cam 中的程序如下：
                 temp_data = b''  # 清空数据 便于下一章照片使用
     
     server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-
+    
     # 这里的 ip 与端口是运行该程序的服务器的 ip 与端口，需要与 arduino 中的一致
     server.bind(('192.168.1.104', 18080))
     server.listen(5)
